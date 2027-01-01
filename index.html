@@ -1,87 +1,303 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Menù e spesa — Ambiente esterno</title>
-<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
 <style>
-  /* Grafica Beta 1.5, tema Notte Pop: nero, bianco, fucsia fluo, arancio fluo */
-  * { box-sizing: border-box; margin: 0; }
-  body { background:#000; color:#fff; font-family: system-ui, sans-serif; padding: 16px 16px 110px; }
-  header { display:flex; justify-content:space-between; align-items:center; gap:8px; }
-  h1 { font-size: 20px; }
-  .topright { display:flex; align-items:center; gap:10px; }
-  /* Punto 7: si entra nelle impostazioni dal nome utente, accanto all'ingranaggio */
-  .userchip { border:2px solid #ff2fb3; color:#fff; background:none; border-radius:999px; padding:6px 14px; font-size:15px; cursor:pointer; }
-  .gear { background:none; border:none; color:#fff; font-size:22px; cursor:pointer; }
-  .hello { margin-top:22px; font-size:22px; }
-  .sub { color:#bbb; margin-top:4px; }
-  .card { border:1px solid #333; border-radius:16px; padding:16px; margin-top:16px; }
-  .badge { color:#ff8c1a; font-weight:700; }
-  nav.bar { position:fixed; left:0; right:0; bottom:0; background:#0a0a0a; border-top:1px solid #333;
-             display:flex; justify-content:space-between; padding:8px 4px calc(8px + env(safe-area-inset-bottom)); }
-  nav.bar button { background:none; border:none; color:#ddd; font-size:11px; flex:1; cursor:pointer; }
-  nav.bar button .ico { display:block; font-size:20px; margin-bottom:2px; }
-  nav.bar button.active { color:#ff2fb3; font-weight:700; }
-  dialog { background:#111; color:#fff; border:1px solid #444; border-radius:16px; padding:20px; max-width:320px; }
-  dialog button { margin-top:12px; margin-right:8px; border-radius:999px; padding:8px 16px; cursor:pointer; }
-  .primary { background:#ff2fb3; color:#fff; border:none; }
-  .ghost { background:none; color:#fff; border:1px solid #555; }
+:root{--bg:#000;--surface:#141414;--surface2:#1e1e1e;--text:#fff;--muted:#b9b9b9;--a1:#ff2fb3;--a2:#ff8c1a;--btn:var(--a1);--radius:18px}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:14px 14px 96px}
+h1{font-size:22px;margin:4px 0 2px}h2{font-size:19px;margin:0 0 8px}h3{font-size:16px;margin:14px 0 6px}
+.muted{color:var(--muted);font-size:14px;line-height:1.45}
+.card{background:var(--surface);border:1px solid #2a2a2a;border-radius:var(--radius);padding:14px;margin:10px 0}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--btn);color:#fff;border:0;border-radius:999px;padding:12px 18px;font-weight:700;width:100%;margin:6px 0}
+.btn2{background:var(--surface2);color:var(--text);border:1px solid #333;border-radius:999px;padding:12px 18px;font-weight:600;width:100%;margin:6px 0}
+.btnA2{background:var(--a2);color:#000}
+input,select,textarea{background:var(--surface2);color:var(--text);border:1px solid #333;border-radius:12px;padding:11px 12px;width:100%;margin:5px 0;font:inherit}
+label{font-size:13px;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.chip{border:2px solid var(--a1);color:#fff;background:transparent;border-radius:999px;padding:6px 16px;font-weight:700;width:auto}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gear{background:none;border:0;color:#fff;font-size:22px;width:auto}
+nav.bar{position:fixed;left:0;right:0;bottom:0;background:#0a0a0a;border-top:1px solid #262626;display:flex;overflow-x:auto;padding:6px 2px calc(6px + env(safe-area-inset-bottom));z-index:40}
+nav.bar button{flex:1 0 auto;min-width:64px;background:none;border:0;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px}
+nav.bar button .ic{font-size:19px}
+nav.bar button.on{color:var(--a1);font-weight:700}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #242424}
+.item:last-child{border-bottom:0}
+.mini{background:var(--surface2);border:1px solid #333;color:#fff;border-radius:999px;padding:6px 12px;width:auto;font-size:13px}
+.del{background:none;border:0;color:#ff5d5d;font-size:17px;width:auto}
+dialog{background:var(--surface);color:var(--text);border:1px solid #333;border-radius:var(--radius);max-width:520px;width:calc(100% - 28px);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+.pill{display:inline-block;border:1px solid #444;border-radius:999px;padding:2px 10px;font-size:12px;color:var(--muted)}
+.pos{color:#37d67a}.neg{color:#ff5d5d}
+.spacecard{cursor:pointer}
+.hidden{display:none!important}
+.steps{display:flex;gap:6px;margin:8px 0}
+.steps span{flex:1;text-align:center;font-size:12px;padding:7px 2px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.steps span.on{background:var(--btn);color:#fff;font-weight:700}
 </style>
 </head>
 <body>
-<header>
-  <h1>I tuoi spazi</h1>
-  <div class="topright">
-    <!-- Punto 7: nome utente cliccabile = sede di impostazioni e logout -->
-    <button class="userchip" id="userBtn">Ste</button>
-    <button class="gear" aria-label="Ingranaggio">⚙</button>
+<div id="app"></div>
+
+<dialog id="dlgProfilo">
+  <h2 id="profNome">Profilo</h2>
+  <p class="muted">Impostazioni del tuo profilo. Il logout si fa da qui, come deciso.</p>
+  <h3>Colore bottoni</h3>
+  <p class="muted">Vale per tutti i bottoni dell'app (stessa impostazione di Sposta menu).</p>
+  <div class="row">
+    <button class="btn2" data-colore="#ff2fb3">Fucsia</button>
+    <button class="btn2" data-colore="#ff8c1a">Arancio</button>
   </div>
-</header>
-
-<p class="hello">Ciao Ste, cosa organizziamo?</p>
-<p class="sub">Ambiente esterno a Muse — guscio iniziale, funzioni da copiare a mattoncini dall'organigramma.</p>
-
-<div class="card">
-  <p><strong>Nessuno spazio o evento</strong></p>
-  <p class="sub">Il carosello è vuoto, come deciso per i mattoncini puliti: nessun dato importato.</p>
-</div>
-
-<div class="card">
-  <p class="badge">Stato cantiere</p>
-  <p class="sub">Pagina 1 + barra presenti. Organizza è il primo menù analizzato da Elia; le funzioni si copiano pulite e controllate, una alla volta, dopo l'ok di Ste sulla mappa.</p>
-</div>
-
-<!-- Finestra utente: impostazioni (spostate dall'ingranaggio) + logout -->
-<dialog id="userDlg">
-  <p><strong>Il tuo profilo</strong></p>
-  <p class="sub">Qui andranno le voci che oggi sono nell'ingranaggio.</p>
-  <button class="ghost" id="closeDlg">Annulla</button>
-  <button class="primary" id="logoutBtn">Esci</button>
+  <div class="row">
+    <button class="btn2" data-colore="#2f7bff">Blu</button>
+    <button class="btn2" data-colore="#37d67a">Verde</button>
+  </div>
+  <button class="btn2" id="btnChiudiProfilo">Chiudi</button>
+  <button class="btn" id="btnLogout" style="background:#c62828">Esci (logout)</button>
 </dialog>
 
-<nav class="bar" aria-label="Menù principali">
-  <button><span class="ico">👥</span>Tuoi spazi</button>
-  <button class="active"><span class="ico">⌂</span>Organizza</button>
-  <button><span class="ico">🧺</span>Lista spesa</button>
-  <button><span class="ico">👨‍🍳</span>Prepara</button>
-  <button><span class="ico">📦</span>Dispensa</button>
-  <button><span class="ico">👛</span>Saldi</button>
-  <button><span class="ico">🍴</span>Menù</button>
-  <button><span class="ico">💬</span>Chat</button>
-  <button><span class="ico">⚙</span>Gestisci</button>
-</nav>
+<dialog id="dlgConferma">
+  <h2 id="confTitolo">Confermi?</h2>
+  <p class="muted" id="confTesto"></p>
+  <button class="btn" id="confSi" style="background:#c62828">Sì, confermo</button>
+  <button class="btn2" id="confNo">Annulla</button>
+</dialog>
 
 <script>
-  const dlg = document.getElementById('userDlg');
-  document.getElementById('userBtn').addEventListener('click', () => dlg.showModal());
-  document.getElementById('closeDlg').addEventListener('click', () => dlg.close());
-  document.getElementById('logoutBtn').addEventListener('click', () => {
-    dlg.close(); alert('Logout (guscio): al lancio tornerà alla scelta utente con nome univoco.');
-  });
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+"use strict";
+const LS="menuSpesaEsternaV1";
+let DB=JSON.parse(localStorage.getItem(LS)||"null")||{utenti:[],dati:{}};
+let utente=null, vista="spazi", spazioAttivo=null, wizard=null;
+function salva(){localStorage.setItem(LS,JSON.stringify(DB))}
+function dati(){if(!DB.dati[utente])DB.dati[utente]={spazi:[],dispensa:[],colore:"#ff2fb3",ordineBar:null};return DB.dati[utente]}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+const BAR=[["spazi","👥","Tuoi spazi"],["organizza","🏠","Organizza"],["lista","🧺","Lista spesa"],["prepara","👨‍🍳","Prepara"],["dispensa","📦","Dispensa"],["saldi","💰","Saldi"],["menu","📖","Menù"],["chat","💬","Chat"],["gestisci","🛠️","Gestisci"]];
+function ordineBar(){const d=dati();if(d.ordineBar&&d.ordineBar.length===BAR.length)return d.ordineBar.map(k=>BAR.find(b=>b[0]===k)).filter(Boolean);return BAR}
+function applicaColore(){document.documentElement.style.setProperty("--btn",dati().colore||"#ff2fb3")}
+function conferma(titolo,testo,cb){const d=document.getElementById("dlgConferma");document.getElementById("confTitolo").textContent=titolo;document.getElementById("confTesto").textContent=testo;d.showModal();document.getElementById("confSi").onclick=()=>{d.close();cb()};document.getElementById("confNo").onclick=()=>d.close()}
+function spazio(){return dati().spazi.find(s=>s.id===spazioAttivo)||null}
+function serveSpazio(){if(!spazio()){vista="spazi";render();alert("Prima scegli uno spazio dalla pagina Tuoi spazi, oppure creane uno.");return true}return false}
+
+function render(){
+  const app=document.getElementById("app");
+  if(!utente){app.innerHTML=viewLogin();bindLogin();return}
+  applicaColore();
+  let h=`<header class="top"><h1>${titoloVista()}</h1><span class="row" style="flex:0 0 auto"><button class="chip" id="chipUtente">${esc(utente)}</button><button class="gear" id="gear" title="Profilo e impostazioni">⚙️</button></span></header>`;
+  if(vista==="spazi")h+=viewSpazi();
+  else if(vista==="crea")h+=viewCrea();
+  else if(vista==="organizza")h+=viewOrganizza();
+  else if(vista==="food")h+=viewFood();
+  else if(vista==="nofood")h+=viewNoFood();
+  else if(vista==="lista")h+=viewLista();
+  else if(vista==="prepara")h+=viewPrepara();
+  else if(vista==="dispensa")h+=viewDispensa();
+  else if(vista==="saldi")h+=viewSaldi();
+  else if(vista==="menu")h+=viewMenu();
+  else if(vista==="chat")h+=viewChat();
+  else if(vista==="gestisci")h+=viewGestisci();
+  else if(vista==="sposta")h+=viewSposta();
+  h+=`<nav class="bar">${ordineBar().map(b=>`<button data-vista="${b[0]}" class="${vista===b[0]?"on":""}"><span class="ic">${b[1]}</span>${b[2]}</button>`).join("")}</nav>`;
+  app.innerHTML=h;
+  document.getElementById("chipUtente").onclick=apriProfilo;
+  document.getElementById("gear").onclick=apriProfilo;
+  app.querySelectorAll("nav.bar button").forEach(b=>b.onclick=()=>{vista=b.dataset.vista;render()});
+  bindVista();
+}
+function titoloVista(){return {spazi:"I tuoi spazi",crea:"Crea evento / Nuovo Spazio",organizza:"Organizza",food:"Food",nofood:"No Food",lista:"Lista spesa",prepara:"Prepara",dispensa:"Dispensa",saldi:"Saldi",menu:"Menù",chat:"Chat",gestisci:"Gestisci",sposta:"Sposta menu"}[vista]||"Menù e spesa"}
+function apriProfilo(){document.getElementById("profNome").textContent="Profilo — "+utente;const d=document.getElementById("dlgProfilo");d.showModal();
+  d.querySelectorAll("[data-colore]").forEach(b=>b.onclick=()=>{dati().colore=b.dataset.colore;salva();applicaColore();d.close();render()});
+  document.getElementById("btnChiudiProfilo").onclick=()=>d.close();
+  document.getElementById("btnLogout").onclick=()=>{d.close();conferma("Vuoi uscire?","Torni alla scelta utente. I tuoi dati restano salvati su questo telefono/browser.",()=>{utente=null;spazioAttivo=null;vista="spazi";render()})};}
+
+function viewLogin(){
+  const lista=DB.utenti.map(u=>`<button class="btn2" data-utente="${esc(u)}">${esc(u)}</button>`).join("");
+  return `<h1>Menù e spesa</h1><p class="muted">Ambiente esterno a Muse. Registrazione in stand by: entra con il tuo nome, come deciso. I nomi sono unici, senza doppioni.</p>
+  <div class="card"><h2>Scegli utente</h2>${lista||'<p class="muted">Nessun utente ancora: crea il primo qui sotto.</p>'}
+  <input id="nuovoNome" placeholder="Il tuo nome" autocomplete="off"><button class="btn" id="btnCreaUtente">Entra con questo nome</button></div>`;
+}
+function bindLogin(){
+  document.querySelectorAll("[data-utente]").forEach(b=>b.onclick=()=>{utente=b.dataset.utente;vista="spazi";render()});
+  document.getElementById("btnCreaUtente").onclick=()=>{
+    const n=document.getElementById("nuovoNome").value.trim();
+    if(!n)return alert("Scrivi un nome.");
+    if(DB.utenti.some(u=>u.toLowerCase()===n.toLowerCase()))return alert("Nome già usato: i nomi devono essere unici. Toccalo nell'elenco per entrare.");
+    DB.utenti.push(n);salva();utente=n;vista="spazi";render()};
+}
+
+function viewSpazi(){
+  const d=dati();
+  const cards=d.spazi.filter(s=>!s.archiviato).map(s=>`<div class="card spacecard" data-spazio="${s.id}"><h2>${esc(s.nome)}</h2><span class="pill">${esc(s.tipo)}</span> ${s.dal?`<span class="pill">${esc(s.dal)}${s.al?" → "+esc(s.al):""}</span>`:""}<p class="muted">Partecipanti: ${s.partecipanti.map(p=>esc(p.nome)).join(", ")||"—"}</p><p class="muted">Tocca per aprire in Organizza.</p></div>`).join("");
+  return `<p class="muted">Ciao ${esc(utente)}, cosa organizziamo?</p>${cards||'<div class="card"><h2>Nessuno spazio o evento</h2><p class="muted">Il carosello è vuoto, come deciso per i mattoncini puliti: nessun dato importato. Crea il primo qui sotto.</p></div>'}
+  <button class="btn" id="btnNuovo">+ Crea evento / Nuovo Spazio</button>`;
+}
+function viewCrea(){
+  const w=wizard;
+  let h=`<div class="steps"><span class="${w.passo===0?"on":""}">1 · Tipo e nome</span><span class="${w.passo===1?"on":""}">2 · Partecipanti</span><span class="${w.passo===2?"on":""}">3 · Impostazioni</span></div>`;
+  if(w.passo===0){
+    h+=`<div class="card"><label>Tipo</label><select id="wTipo"><option>Routine</option><option>Evento temporaneo</option><option>Viaggio</option><option>Festa</option></select>
+    <label>Nome</label><input id="wNome" placeholder="Es. Casa, Cenone, Weekend" value="${esc(w.nome)}">
+    <div class="row"><span><label>Dal (facoltativo)</label><input id="wDal" type="date" value="${esc(w.dal)}"></span><span><label>Al (facoltativo)</label><input id="wAl" type="date" value="${esc(w.al)}"></span></div>
+    <p class="muted">Niente «Budget iniziale»: il budget vero è il passo Budget di Food Automatico.</p>
+    <button class="btn" id="wAvanti">Avanti</button></div>`;
+  }else if(w.passo===1){
+    h+=`<div class="card"><h2>Partecipanti</h2>${w.partecipanti.map((p,i)=>`<div class="item"><span>${esc(p.nome)} ${p.via?`<span class="pill">${esc(p.via)}</span>`:""} ${p.nota?`<span class="pill">${esc(p.nota)}</span>`:""}</span><button class="del" data-delp="${i}">✕</button></div>`).join("")||'<p class="muted">Nessun partecipante: aggiungi te stesso e chi vuoi.</p>'}
+    <button class="btn" id="wNuovoP">+ Nuovo partecipante</button>
+    <div id="boxNuovoP"></div>
+    <div class="row"><button class="btn2" id="wIndietro">Indietro</button><button class="btn" id="wAvanti">Avanti</button></div></div>`;
+  }else{
+    h+=`<div class="card"><h2>Impostazioni</h2>
+    <label><input type="checkbox" id="wLista" ${w.impostazioni.lista?"checked":""} style="width:auto"> Lista spesa attiva</label><br>
+    <label><input type="checkbox" id="wSaldi" ${w.impostazioni.saldi?"checked":""} style="width:auto"> Saldi attivi</label><br>
+    <label><input type="checkbox" id="wChat" ${w.impostazioni.chat?"checked":""} style="width:auto"> Chat attiva</label>
+    <div class="row"><button class="btn2" id="wIndietro">Indietro</button><button class="btn" id="wCrea">Crea</button></div></div>`;
+  }
+  return h;
+}
+function bindCrea(){
+  const w=wizard;if(!w)return;
+  if(w.passo===0){document.getElementById("wTipo").value=w.tipo;
+    document.getElementById("wAvanti").onclick=()=>{w.tipo=document.getElementById("wTipo").value;w.nome=document.getElementById("wNome").value.trim();w.dal=document.getElementById("wDal").value;w.al=document.getElementById("wAl").value;if(!w.nome)return alert("Dai un nome allo spazio.");w.passo=1;render()};}
+  else if(w.passo===1){
+    document.querySelectorAll("[data-delp]").forEach(b=>b.onclick=()=>{w.partecipanti.splice(+b.dataset.delp,1);render()});
+    document.getElementById("wIndietro").onclick=()=>{w.passo=0;render()};
+    document.getElementById("wAvanti").onclick=()=>{w.passo=2;render()};
+    document.getElementById("wNuovoP").onclick=()=>{
+      document.getElementById("boxNuovoP").innerHTML=`<div class="card"><h3>Nuovo partecipante</h3>
+      <button class="btn2" id="npManuale">Inserisci tu i dati</button><button class="btn2" id="npEmail">Invita via email</button><div id="npForm"></div></div>`;
+      document.getElementById("npManuale").onclick=()=>{document.getElementById("npForm").innerHTML=`<input id="npNome" placeholder="Nome"><input id="npNota" placeholder="Allergie/intolleranze (facoltativo)"><button class="btn" id="npSalva">Aggiungi</button>`;
+        document.getElementById("npSalva").onclick=()=>{const n=document.getElementById("npNome").value.trim();if(!n)return alert("Scrivi un nome.");w.partecipanti.push({nome:n,nota:document.getElementById("npNota").value.trim(),via:"manuale"});render()};};
+      document.getElementById("npEmail").onclick=()=>{document.getElementById("npForm").innerHTML=`<input id="npMail" placeholder="Email da invitare" inputmode="email"><button class="btn" id="npInvia">Genera invito</button><p class="muted">Nota: la registrazione è in stand by, quindi l'invito è un testo con il link all'app da mandare a mano.</p>`;
+        document.getElementById("npInvia").onclick=()=>{const m=document.getElementById("npMail").value.trim();if(!m)return alert("Scrivi un'email.");w.partecipanti.push({nome:m,via:"invito email"});alert("Invito pronto da mandare a "+m+":\n«Ti invito in Menù e spesa: apri https://stefano-corazza.github.io/menu-e-spesa/ e scegli il tuo nome.»");render()};};
+    };
+  }
+  else{
+    document.getElementById("wIndietro").onclick=()=>{w.passo=1;render()};
+    document.getElementById("wCrea").onclick=()=>{w.impostazioni={lista:document.getElementById("wLista").checked,saldi:document.getElementById("wSaldi").checked,chat:document.getElementById("wChat").checked};
+      const s={id:Date.now(),tipo:w.tipo,nome:w.nome,dal:w.dal,al:w.al,partecipanti:w.partecipanti.length?w.partecipanti:[{nome:utente,via:"manuale"}],impostazioni:w.impostazioni,piatti:[],lista:[],spese:[],menuSettimana:{},chat:[],archiviato:false};
+      dati().spazi.push(s);spazioAttivo=s.id;salva();wizard=null;vista="organizza";render()};
+  }
+}
+function viewOrganizza(){
+  const s=spazio();if(!s)return `<div class="card"><h2>Nessuno spazio selezionato</h2><p class="muted">Scegli uno spazio da Tuoi spazi o creane uno.</p></div>`;
+  return `<p class="muted">Spazio attivo: <strong style="color:#fff">${esc(s.nome)}</strong> · ${esc(s.tipo)}</p>
+  <button class="btn" id="oFood">🍽️ Food — organizza pasti</button>
+  <button class="btn btnA2" id="oNoFood">🧴 No Food — prodotti e casa</button>
+  <button class="btn2" id="oLista">Vai alla Lista spesa</button>
+  <div class="card"><h3>Come funziona</h3><p class="muted">Food crea i piatti del Menù e alimenta la Lista spesa. No Food aggiunge prodotti alla stessa lista. Le spese pagate si registrano in Saldi.</p></div>`;
+}
+function viewFood(){
+  const s=spazio();if(!s)return "";
+  return `<button class="btn2" data-torna="organizza">← Organizza</button><div class="card"><h2>Organizza pasti</h2>
+  <p class="muted">Aggiungi un piatto: finisce nel Menù dello spazio e puoi mandarlo in Lista spesa con gli ingredienti scritti da te.</p>
+  <input id="fPiatto" placeholder="Nome del piatto"><button class="btn" id="fAggiungi">Aggiungi piatto</button>
+  ${s.piatti.map((p,i)=>`<div class="item"><span>${esc(p)}</span><span><button class="mini" data-inlista="${i}">→ Lista</button> <button class="del" data-delpiatto="${i}">✕</button></span></div>`).join("")||'<p class="muted">Nessun piatto ancora.</p>'}</div>`;
+}
+function viewNoFood(){
+  return `<button class="btn2" data-torna="organizza">← Organizza</button><div class="card"><h2>Lista prodotti (No Food)</h2>
+  <p class="muted">Prodotti per casa e persona: vanno dritti in Lista spesa, sezione No Food.</p>
+  <input id="nfNome" placeholder="Prodotto"><button class="btn" id="nfAggiungi">Aggiungi alla lista</button></div>`;
+}
+function viewLista(){
+  const s=spazio();if(!s)return `<div class="card"><p class="muted">Scegli prima uno spazio.</p></div>`;
+  const riga=(it,i)=>`<div class="item"><label style="flex:1;color:var(--text);font-size:15px"><input type="checkbox" data-fatto="${i}" ${it.fatto?"checked":""} style="width:auto"> ${esc(it.nome)} ${it.qta?`<span class="pill">${esc(it.qta)}</span>`:""} <span class="pill">${esc(it.sez)}</span></label><button class="del" data-dellista="${i}">✕</button></div>`;
+  return `<div class="card"><h2>Lista di ${esc(s.nome)}</h2>
+  <div class="row"><input id="lNome" placeholder="Articolo"><input id="lQta" placeholder="Qtà" style="max-width:90px"></div>
+  <div class="row"><button class="btn" id="lFood">+ Food</button><button class="btn btnA2" id="lNoFood">+ No Food</button></div>
+  ${s.lista.map(riga).join("")||'<p class="muted">Lista vuota.</p>'}</div>`;
+}
+function viewPrepara(){
+  const s=spazio();if(!s)return `<div class="card"><p class="muted">Scegli prima uno spazio.</p></div>`;
+  return `<div class="card"><h2>Da preparare — ${esc(s.nome)}</h2>${s.piatti.map((p,i)=>`<div class="item"><span>${esc(p)}</span><button class="del" data-delpiatto2="${i}">✕</button></div>`).join("")||'<p class="muted">Nessun piatto: aggiungili da Organizza → Food.</p>'}</div>`;
+}
+function viewDispensa(){
+  const d=dati();
+  return `<div class="card"><h2>Dispensa (tua, non si tocca cancellando gli spazi)</h2>
+  <div class="row"><input id="dNome" placeholder="Prodotto in casa"><input id="dQta" placeholder="Qtà" style="max-width:90px"></div>
+  <button class="btn" id="dAggiungi">Aggiungi</button>
+  ${d.dispensa.map((it,i)=>`<div class="item"><span>${esc(it.nome)} ${it.qta?`<span class="pill">${esc(it.qta)}</span>`:""}</span><button class="del" data-deldisp="${i}">✕</button></div>`).join("")||'<p class="muted">Dispensa vuota.</p>'}</div>`;
+}
+function viewSaldi(){
+  const s=spazio();if(!s)return `<div class="card"><p class="muted">Scegli prima uno spazio.</p></div>`;
+  const nomi=s.partecipanti.map(p=>p.nome);
+  const bil={};nomi.forEach(n=>bil[n]=0);
+  s.spese.forEach(e=>{const quota=e.importo/(e.tra.length||1);e.tra.forEach(t=>{if(bil[t]!==undefined)bil[t]-=quota});if(bil[e.chi]!==undefined)bil[e.chi]+=e.importo});
+  return `<div class="card"><h2>Saldi — ${esc(s.nome)}</h2>
+  <input id="sDesc" placeholder="Descrizione spesa"><div class="row"><input id="sImp" type="number" step="0.01" placeholder="Importo €"><select id="sChi">${nomi.map(n=>`<option>${esc(n)}</option>`).join("")}</select></div>
+  <p class="muted">Divisa in parti uguali tra tutti i partecipanti.</p><button class="btn" id="sAggiungi">Registra spesa</button>
+  ${s.spese.map((e,i)=>`<div class="item"><span>${esc(e.desc)} — ${e.importo.toFixed(2)} € <span class="pill">pagato da ${esc(e.chi)}</span></span><button class="del" data-delspesa="${i}">✕</button></div>`).join("")||'<p class="muted">Nessuna spesa registrata.</p>'}
+  <h3>Situazione</h3>${Object.entries(bil).map(([n,v])=>`<div class="item"><span>${esc(n)}</span><strong class="${v>=0?"pos":"neg"}">${v>=0?"+":""}${v.toFixed(2)} €</strong></div>`).join("")}
+  <p class="muted">Segno + : deve ricevere. Segno − : deve dare.</p></div>`;
+}
+function viewMenu(){
+  const s=spazio();if(!s)return `<div class="card"><p class="muted">Scegli prima uno spazio.</p></div>`;
+  const giorni=["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"];
+  return `<div class="card"><h2>Menù della settimana — ${esc(s.nome)}</h2>
+  ${giorni.map((g,i)=>`<div class="item"><span><strong>${g}</strong><br><span class="muted">${esc(s.menuSettimana[i]||"—")}</span></span><button class="mini" data-giorno="${i}">✏️</button></div>`).join("")}
+  <p class="muted">Niente calorie né totali, come deciso. I piatti di Food restano in Prepara.</p></div>`;
+}
+function viewChat(){
+  const s=spazio();if(!s)return `<div class="card"><p class="muted">Scegli prima uno spazio.</p></div>`;
+  return `<div class="card"><h2>Chat — ${esc(s.nome)}</h2>
+  ${s.chat.map(m=>`<div class="item"><span><strong>${esc(m.da)}:</strong> ${esc(m.testo)}</span></div>`).join("")||'<p class="muted">Nessun messaggio.</p>'}
+  <input id="cTesto" placeholder="Scrivi un messaggio"><button class="btn" id="cInvia">Invia</button>
+  <p class="muted">Chat locale di prova su questo dispositivo: la chat vera tra telefoni arriva con il database.</p></div>`;
+}
+function viewGestisci(){
+  const s=spazio();
+  let h=`<div class="card"><h2>App</h2><button class="btn2" id="gSposta">↕️ Sposta menu / Colori bottoni</button><p class="muted">Profilo, colore bottoni e logout: dal tuo nome in alto a destra.</p></div>`;
+  if(s){h+=`<div class="card"><h2>Spazio: ${esc(s.nome)}</h2>
+  ${s.partecipanti.map((p,i)=>`<div class="item"><span>${esc(p.nome)} ${p.nota?`<span class="pill">${esc(p.nota)}</span>`:""}</span>${s.partecipanti.length>1?`<button class="del" data-delpart="${i}">✕</button>`:""}</div>`).join("")}
+  <button class="btn2" id="gArchivia">${s.archiviato?"Ripristina spazio":"Archivia spazio"}</button>
+  <button class="btn" id="gElimina" style="background:#c62828">Elimina spazio</button>
+  <p class="muted">Eliminando lo spazio NON tocchi Dispensa e gli altri spazi, come da regola.</p></div>`}
+  else h+=`<div class="card"><p class="muted">Nessuno spazio selezionato: le azioni sullo spazio compaiono quando ne apri uno.</p></div>`;
+  return h;
+}
+function viewSposta(){
+  const ord=ordineBar();
+  return `<button class="btn2" data-torna="gestisci">← Gestisci</button><div class="card"><h2>Sposta menu</h2><p class="muted">Ordine della barra sotto, salvato per il tuo profilo. Il colore dei bottoni si cambia dal profilo (nome in alto), stessa impostazione.</p>
+  ${ord.map((b,i)=>`<div class="item"><span>${b[1]} ${b[2]}</span><span><button class="mini" data-su="${i}">↑</button> <button class="mini" data-giu="${i}">↓</button></span></div>`).join("")}</div>`;
+}
+function bindVista(){
+  const q=s=>document.querySelector(s), qa=s=>document.querySelectorAll(s);
+  if(vista==="spazi"){qa("[data-spazio]").forEach(c=>c.onclick=()=>{spazioAttivo=+c.dataset.spazio;vista="organizza";render()});
+    const b=q("#btnNuovo");if(b)b.onclick=()=>{wizard={passo:0,tipo:"Routine",nome:"",dal:"",al:"",partecipanti:[{nome:utente,via:"manuale"}],impostazioni:{lista:true,saldi:true,chat:true}};vista="crea";render()};}
+  if(vista==="crea")bindCrea();
+  qa("[data-torna]").forEach(b=>b.onclick=()=>{vista=b.dataset.torna;render()});
+  if(vista==="organizza"){if(serveSpazio())return;
+    q("#oFood").onclick=()=>{vista="food";render()};q("#oNoFood").onclick=()=>{vista="nofood";render()};q("#oLista").onclick=()=>{vista="lista";render()};}
+  if(vista==="food"){const s=spazio();q("#fAggiungi").onclick=()=>{const v=q("#fPiatto").value.trim();if(!v)return;s.piatti.push(v);salva();render()};
+    qa("[data-delpiatto]").forEach(b=>b.onclick=()=>{s.piatti.splice(+b.dataset.delpiatto,1);salva();render()});
+    qa("[data-inlista]").forEach(b=>b.onclick=()=>{const ing=prompt("Ingredienti da mettere in lista per «"+s.piatti[+b.dataset.inlista]+"» (separati da virgola):");if(ing)ing.split(",").map(x=>x.trim()).filter(Boolean).forEach(x=>s.lista.push({nome:x,qta:"",sez:"Food",fatto:false}));salva();vista="lista";render()});}
+  if(vista==="nofood"){const s=spazio();q("#nfAggiungi").onclick=()=>{const v=q("#nfNome").value.trim();if(!v)return;s.lista.push({nome:v,qta:"",sez:"No Food",fatto:false});salva();vista="lista";render()};}
+  if(vista==="lista"){const s=spazio();const add=sez=>{const n=q("#lNome").value.trim();if(!n)return;s.lista.push({nome:n,qta:q("#lQta").value.trim(),sez,fatto:false});salva();render()};
+    q("#lFood").onclick=()=>add("Food");q("#lNoFood").onclick=()=>add("No Food");
+    qa("[data-fatto]").forEach(c=>c.onchange=()=>{s.lista[+c.dataset.fatto].fatto=c.checked;salva()});
+    qa("[data-dellista]").forEach(b=>b.onclick=()=>{s.lista.splice(+b.dataset.dellista,1);salva();render()});}
+  if(vista==="prepara"){const s=spazio();qa("[data-delpiatto2]").forEach(b=>b.onclick=()=>{s.piatti.splice(+b.dataset.delpiatto2,1);salva();render()});}
+  if(vista==="dispensa"){const d=dati();q("#dAggiungi").onclick=()=>{const n=q("#dNome").value.trim();if(!n)return;d.dispensa.push({nome:n,qta:q("#dQta").value.trim()});salva();render()};
+    qa("[data-deldisp]").forEach(b=>b.onclick=()=>{d.dispensa.splice(+b.dataset.deldisp,1);salva();render()});}
+  if(vista==="saldi"){const s=spazio();q("#sAggiungi").onclick=()=>{const desc=q("#sDesc").value.trim(),imp=parseFloat(q("#sImp").value);if(!desc||!(imp>0))return alert("Servono descrizione e importo.");s.spese.push({desc,importo:imp,chi:q("#sChi").value,tra:s.partecipanti.map(p=>p.nome)});salva();render()};
+    qa("[data-delspesa]").forEach(b=>b.onclick=()=>{s.spese.splice(+b.dataset.delspesa,1);salva();render()});}
+  if(vista==="menu"){const s=spazio();qa("[data-giorno]").forEach(b=>b.onclick=()=>{const v=prompt("Piatto del giorno:",s.menuSettimana[b.dataset.giorno]||"");if(v!==null){s.menuSettimana[b.dataset.giorno]=v.trim();salva();render()}});}
+  if(vista==="chat"){const s=spazio();q("#cInvia").onclick=()=>{const t=q("#cTesto").value.trim();if(!t)return;s.chat.push({da:utente,testo:t});salva();render()};}
+  if(vista==="gestisci"){const s=spazio();q("#gSposta").onclick=()=>{vista="sposta";render()};
+    if(s){qa("[data-delpart]").forEach(b=>b.onclick=()=>{s.partecipanti.splice(+b.dataset.delpart,1);salva();render()});
+      q("#gArchivia").onclick=()=>{s.archiviato=!s.archiviato;salva();vista="spazi";render()};
+      q("#gElimina").onclick=()=>conferma("Eliminare lo spazio?","Lo spazio «"+s.nome+"» e i suoi dati spariscono. Dispensa e gli altri spazi non vengono toccati.",()=>{const d=dati();d.spazi=d.spazi.filter(x=>x.id!==s.id);spazioAttivo=null;salva();vista="spazi";render()});}}
+  if(vista==="sposta"){const d=dati();const keys=ordineBar().map(b=>b[0]);
+    qa("[data-su]").forEach(b=>b.onclick=()=>{const i=+b.dataset.su;if(i>0){[keys[i-1],keys[i]]=[keys[i],keys[i-1]];d.ordineBar=keys;salva();render()}});
+    qa("[data-giu]").forEach(b=>b.onclick=()=>{const i=+b.dataset.giu;if(i<keys.length-1){[keys[i+1],keys[i]]=[keys[i],keys[i+1]];d.ordineBar=keys;salva();render()}});}
+}
+render();
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 </script>
 </body>
 </html>
