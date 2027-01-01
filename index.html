@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menù e spesa — Ambiente esterno</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#000000">
+<style>
+  /* Grafica Beta 1.5, tema Notte Pop: nero, bianco, fucsia fluo, arancio fluo */
+  * { box-sizing: border-box; margin: 0; }
+  body { background:#000; color:#fff; font-family: system-ui, sans-serif; padding: 16px 16px 110px; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  h1 { font-size: 20px; }
+  .topright { display:flex; align-items:center; gap:10px; }
+  /* Punto 7: si entra nelle impostazioni dal nome utente, accanto all'ingranaggio */
+  .userchip { border:2px solid #ff2fb3; color:#fff; background:none; border-radius:999px; padding:6px 14px; font-size:15px; cursor:pointer; }
+  .gear { background:none; border:none; color:#fff; font-size:22px; cursor:pointer; }
+  .hello { margin-top:22px; font-size:22px; }
+  .sub { color:#bbb; margin-top:4px; }
+  .card { border:1px solid #333; border-radius:16px; padding:16px; margin-top:16px; }
+  .badge { color:#ff8c1a; font-weight:700; }
+  nav.bar { position:fixed; left:0; right:0; bottom:0; background:#0a0a0a; border-top:1px solid #333;
+             display:flex; justify-content:space-between; padding:8px 4px calc(8px + env(safe-area-inset-bottom)); }
+  nav.bar button { background:none; border:none; color:#ddd; font-size:11px; flex:1; cursor:pointer; }
+  nav.bar button .ico { display:block; font-size:20px; margin-bottom:2px; }
+  nav.bar button.active { color:#ff2fb3; font-weight:700; }
+  dialog { background:#111; color:#fff; border:1px solid #444; border-radius:16px; padding:20px; max-width:320px; }
+  dialog button { margin-top:12px; margin-right:8px; border-radius:999px; padding:8px 16px; cursor:pointer; }
+  .primary { background:#ff2fb3; color:#fff; border:none; }
+  .ghost { background:none; color:#fff; border:1px solid #555; }
+</style>
+</head>
+<body>
+<header>
+  <h1>I tuoi spazi</h1>
+  <div class="topright">
+    <!-- Punto 7: nome utente cliccabile = sede di impostazioni e logout -->
+    <button class="userchip" id="userBtn">Ste</button>
+    <button class="gear" aria-label="Ingranaggio">⚙</button>
+  </div>
+</header>
+
+<p class="hello">Ciao Ste, cosa organizziamo?</p>
+<p class="sub">Ambiente esterno a Muse — guscio iniziale, funzioni da copiare a mattoncini dall'organigramma.</p>
+
+<div class="card">
+  <p><strong>Nessuno spazio o evento</strong></p>
+  <p class="sub">Il carosello è vuoto, come deciso per i mattoncini puliti: nessun dato importato.</p>
+</div>
+
+<div class="card">
+  <p class="badge">Stato cantiere</p>
+  <p class="sub">Pagina 1 + barra presenti. Organizza è il primo menù analizzato da Elia; le funzioni si copiano pulite e controllate, una alla volta, dopo l'ok di Ste sulla mappa.</p>
+</div>
+
+<!-- Finestra utente: impostazioni (spostate dall'ingranaggio) + logout -->
+<dialog id="userDlg">
+  <p><strong>Il tuo profilo</strong></p>
+  <p class="sub">Qui andranno le voci che oggi sono nell'ingranaggio.</p>
+  <button class="ghost" id="closeDlg">Annulla</button>
+  <button class="primary" id="logoutBtn">Esci</button>
+</dialog>
+
+<nav class="bar" aria-label="Menù principali">
+  <button><span class="ico">👥</span>Tuoi spazi</button>
+  <button class="active"><span class="ico">⌂</span>Organizza</button>
+  <button><span class="ico">🧺</span>Lista spesa</button>
+  <button><span class="ico">👨‍🍳</span>Prepara</button>
+  <button><span class="ico">📦</span>Dispensa</button>
+  <button><span class="ico">👛</span>Saldi</button>
+  <button><span class="ico">🍴</span>Menù</button>
+  <button><span class="ico">💬</span>Chat</button>
+  <button><span class="ico">⚙</span>Gestisci</button>
+</nav>
+
+<script>
+  const dlg = document.getElementById('userDlg');
+  document.getElementById('userBtn').addEventListener('click', () => dlg.showModal());
+  document.getElementById('closeDlg').addEventListener('click', () => dlg.close());
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    dlg.close(); alert('Logout (guscio): al lancio tornerà alla scelta utente con nome univoco.');
+  });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
