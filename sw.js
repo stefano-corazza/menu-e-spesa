@@ -1,5 +1,5 @@
 // Menù e spesa — service worker (rete prima per le pagine: gli aggiornamenti arrivano subito)
-const CACHE = 'menu-e-spesa-v2';
+const CACHE = 'menu-e-spesa-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
