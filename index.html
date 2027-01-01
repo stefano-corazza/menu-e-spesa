@@ -6,7 +6,7 @@
 <title>Menù e spesa — Beta 1.5</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b0b10">
-<link rel="icon" href="icons/icon-neon-192.png">
+<link rel="icon" href="icons/icon-192.png">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#0b0b10;--card:#17171f;--card2:#1f1f2a;--txt:#f5f5f7;--mut:#a7a7b3;--acc:#ff2ea6;--acc2:#ff7a00;--bord:#2c2c3a;--ok:#37d67a;--bad:#ff5252}
@@ -125,21 +125,74 @@ function apriProfilo(){const p=prof();
   $('#pfSalva').onclick=()=>{p.tema=$('#pfTema').value;p.colori={acc:$('#pfC1').value,acc2:$('#pfC2').value};p.allergie=[...document.querySelectorAll('.pfAlg:checked')].map(x=>x.value);salva();chiudiDlg();render()};
   $('#pfChat').onclick=()=>{chiudiDlg();vista='chat';render()};
   $('#pfEsci').onclick=()=>{chiudiDlg();conferma('Vuoi uscire?','Torni alla scelta del profilo. I dati restano salvati su questo dispositivo.',()=>{utente=null;spazioId=null;vista='home';render()})};}
-/* ===== Ingresso (profili locali) ===== */
+/* ===== Ingresso: accesso e Crea utente a step (3 passi, nessuna conferma via mail) ===== */
+const ALG14=["Glutine","Crostacei","Uova","Pesce","Arachidi","Soia","Latte / lattosio","Frutta a guscio","Sedano","Senape","Sesamo","Solfiti","Lupini","Molluschi"];
+const ESCL5=["Carne","Maiale","Aglio","Cipolla","Piccante"];
+function hashPw(s){let h=5381;s=String(s||'');for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return 'h'+h.toString(36)}
+let wizU=null;
+function wizUVuoto(){return {passo:1,nome:'',email:'',pwd:'',cell:'',livelli:{},tracce:false,noAlg:false,esclusioni:[],preferenze:'',autoModello:'',autoAlim:'',autoConsumo:''}}
+function salvaWizU(){if(wizU){DB.wizU=wizU}else{delete DB.wizU}salva()}
 function vLogin(){const nomi=Object.keys(DB.profili);
+  if(wizU)return vWizU();
   return `<h2>Benvenuto in Menù e spesa</h2><p class="mut">Ricostruzione della <b>Beta 1.5</b> fuori da Muse: catalogo con <b>${DATA.recipes.length} ricette</b>, supermercati di Bologna, dati salvati sul dispositivo.</p>
-  <div class="card"><h3>Scegli il tuo profilo</h3>
-  ${nomi.length?nomi.map(n=>`<button class="btn sec" data-u="${esc(n)}">👤 ${esc(n)}</button>`).join(''):'<p class="mut">Nessun profilo ancora: crea il primo qui sotto.</p>'}
-  <label style="margin-top:10px;display:block">Nuovo profilo (nome unico, senza doppioni)</label>
-  <input id="nuovoNome" placeholder="Il tuo nome" autocomplete="off">
-  <div id="algBox">${DATA.allergens.map(a=>`<label style="display:inline-block;margin:3px 6px 3px 0;font-size:14px;color:var(--txt)"><input type="checkbox" class="lgAlg" value="${esc(algId(a))}" style="width:17px;height:17px;vertical-align:-3px"> ${esc(a)}</label>`).join('')}</div>
-  <button class="btn" id="btnCrea">Crea ed entra</button></div>`}
-function bindLogin(){document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{utente=b.dataset.u;vista='home';render()});
-  const pre=()=>{const n=$('#nuovoNome').value.trim().toLowerCase();if(n==='ste'||n==='stefano'){document.querySelectorAll('.lgAlg').forEach(c=>{if(['pesce','crostacei'].includes(c.value))c.checked=true})}};
-  $('#nuovoNome').addEventListener('change',pre);
-  $('#btnCrea').onclick=()=>{const n=$('#nuovoNome').value.trim();if(!n)return alert('Scrivi il tuo nome.');
-    if(DB.profili[n])return alert('Nome già usato: i nomi sono unici, senza doppioni. Scegline un altro o entra con quel profilo.');
-    DB.profili[n]={allergie:[...document.querySelectorAll('.lgAlg:checked')].map(x=>x.value),tema:'notte-pop',colori:{}};salva();utente=n;vista='home';render()};}
+  <div class="card"><h3>Accedi</h3>
+  ${nomi.length?nomi.map(n=>`<button class="btn sec" data-u="${esc(n)}">👤 ${esc(n)}${DB.profili[n].pwdHash?' 🔒':''}</button>`).join(''):'<p class="mut">Nessun utente ancora: crea il primo qui sotto.</p>'}
+  <p class="mut">La password resta su questo dispositivo: qui non è un account online.</p></div>
+  <div class="card"><h3>Nuovo utente</h3>
+  ${DB.wizU?`<button class="btn" id="btnRiprendi">Riprendi la creazione — Passo ${DB.wizU.passo||1} di 3</button><button class="btn sec" id="btnAnnullaWiz">Annulla creazione</button>`:`<button class="btn" id="btnCreaU">＋ Crea il tuo utente</button>`}
+  <p class="mut">Tre passi: Dati · Allergie ed esclusioni · Profilo. Niente codice via mail.</p></div>`}
+function vWizU(){const w=wizU;let h=`<h2>Crea il tuo utente</h2><div class="steps"><span class="${w.passo===1?'on':''}">Passo 1 di 3 · Dati</span><span class="${w.passo===2?'on':''}">Passo 2 di 3 · Allergie ed esclusioni</span><span class="${w.passo===3?'on':''}">Passo 3 di 3 · Profilo</span></div>`;
+  if(w.passo===1)h+=`<div class="card"><label>Nome (unico, senza doppioni)</label><input id="wuNome" value="${esc(w.nome)}" placeholder="Il tuo nome" autocomplete="off">
+  <label>Email</label><input id="wuEmail" type="email" value="${esc(w.email)}" placeholder="nome@esempio.it" autocomplete="off">
+  <label>Password</label><input id="wuPwd" type="password" value="${esc(w.pwd)}" placeholder="Almeno 4 caratteri" autocomplete="off">
+  <label>Cellulare (facoltativo)</label><input id="wuCell" type="tel" value="${esc(w.cell)}" placeholder="333 0000000" autocomplete="off">
+  <button class="btn" id="wuAvanti">Avanti →</button>
+  <button class="btn sec" id="wuEsci">Esci (riprendi dopo)</button></div>`;
+  if(w.passo===2)h+=`<div class="card"><h3>Allergie ed esclusioni</h3><p class="mut">Per ogni allergene scegli il livello. Niente è pre-selezionato.</p>
+  <button class="btn sec" id="wuNoAlg">Non ho allergie</button>
+  ${ALG14.map(a=>{const id=algId(a);return `<div class="listitem"><div class="grow">${esc(a)}</div><select class="wuLiv" data-alg="${id}" style="width:auto"><option value="">—</option>${['Allergia','Intolleranza','Non gradito'].map(l=>`<option ${w.livelli[id]===l?'selected':''}>${l}</option>`).join('')}</select></div>`}).join('')}
+  <label style="display:block;margin-top:8px"><input type="checkbox" id="wuTracce" ${w.tracce?'checked':''} style="width:17px;height:17px;vertical-align:-3px"> Anche le tracce in etichetta mi danno fastidio</label>
+  <h3 style="margin-top:12px">Esclusioni personali</h3>
+  <div>${ESCL5.map(a=>`<label style="display:inline-block;margin:3px 6px 3px 0;font-size:14px;color:var(--txt)"><input type="checkbox" class="wuEsc" value="${algId(a)}" ${w.esclusioni.includes(algId(a))?'checked':''} style="width:17px;height:17px;vertical-align:-3px"> ${esc(a)}</label>`).join('')}</div>
+  <div class="row"><button class="btn sec" id="wuIndietro">← Indietro</button><button class="btn sec" id="wuSalta">Salta</button><button class="btn" id="wuAvanti">Avanti →</button></div></div>`;
+  if(w.passo===3)h+=`<div class="card"><h3>Profilo</h3>
+  <label>Preferenze alimentari</label><input id="wuPref" value="${esc(w.preferenze)}" placeholder="Es. onnivoro, vegetariano, niente piccante…" autocomplete="off">
+  <h3 style="margin-top:12px">La tua auto</h3>
+  <label>Modello</label><input id="wuAutoM" value="${esc(w.autoModello)}" placeholder="Es. Fiat Panda" autocomplete="off">
+  <label>Alimentazione</label><select id="wuAutoA">${['','Benzina','Diesel','Ibrida','Elettrica','GPL','Metano'].map(x=>`<option ${w.autoAlim===x?'selected':''}>${x}</option>`).join('')}</select>
+  <label>Consumo medio</label><input id="wuAutoC" value="${esc(w.autoConsumo)}" placeholder="Es. 5,5 L/100 km" autocomplete="off">
+  <div class="row"><button class="btn sec" id="wuIndietro">← Indietro</button><button class="btn sec" id="wuSalta">Salta e crea</button><button class="btn" id="wuFine">Crea ed entra</button></div></div>`;
+  return h}
+function leggiWizU(){const w=wizU;if(!w)return;
+  if(w.passo===1){w.nome=$('#wuNome').value;w.email=$('#wuEmail').value;w.pwd=$('#wuPwd').value;w.cell=$('#wuCell').value}
+  if(w.passo===2){document.querySelectorAll('.wuLiv').forEach(s=>{if(s.value)w.livelli[s.dataset.alg]=s.value;else delete w.livelli[s.dataset.alg]});w.tracce=$('#wuTracce').checked;w.esclusioni=[...document.querySelectorAll('.wuEsc:checked')].map(x=>x.value)}
+  if(w.passo===3){w.preferenze=$('#wuPref').value;w.autoModello=$('#wuAutoM').value;w.autoAlim=$('#wuAutoA').value;w.autoConsumo=$('#wuAutoC').value}}
+function creaUtenteDaWiz(){const w=wizU;const n=w.nome.trim();
+  const allergie=Object.keys(w.livelli).filter(id=>w.livelli[id]==='Allergia'||w.livelli[id]==='Intolleranza');
+  const escl=new Set(w.esclusioni);Object.keys(w.livelli).forEach(id=>{if(w.livelli[id]==='Non gradito')escl.add(id)});
+  DB.profili[n]={allergie:allergie,allergieLivelli:w.livelli,tracce:w.tracce,esclusioni:[...escl],email:w.email.trim(),pwdHash:hashPw(w.pwd),cellulare:w.cell.trim(),preferenze:w.preferenze.trim(),auto:{modello:w.autoModello.trim(),alimentazione:w.autoAlim,consumo:w.autoConsumo.trim()},tema:'notte-pop',colori:{}};
+  wizU=null;salvaWizU();utente=n;vista='home';render()}
+function bindLogin(){document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const n=b.dataset.u;const p=DB.profili[n];
+    if(!p.pwdHash){utente=n;vista='home';render();return}
+    dlg(`<h3>Accedi come ${esc(n)}</h3><label>Password</label><input type="password" id="acPwd" autocomplete="off"><button class="btn" id="acOk">Entra</button><button class="btn sec" onclick="chiudiDlg()">Annulla</button>`);
+    $('#acOk').onclick=()=>{if(hashPw($('#acPwd').value)===p.pwdHash){chiudiDlg();utente=n;vista='home';render()}else alert('Password sbagliata.')}});
+  const bc=$('#btnCreaU');if(bc)bc.onclick=()=>{wizU=wizUVuoto();salvaWizU();render()};
+  const br=$('#btnRiprendi');if(br)br.onclick=()=>{wizU=Object.assign(wizUVuoto(),DB.wizU||{});render()};
+  const ba=$('#btnAnnullaWiz');if(ba)ba.onclick=()=>conferma('Annullare la creazione?','I dati inseriti finora vengono cancellati.',()=>{wizU=null;salvaWizU();render()});
+  if(!wizU)return;
+  const w=wizU;
+  const noAlg=$('#wuNoAlg');if(noAlg)noAlg.onclick=()=>{document.querySelectorAll('.wuLiv').forEach(s=>s.value='');w.noAlg=true};
+  const ind=$('#wuIndietro');if(ind)ind.onclick=()=>{leggiWizU();w.passo=Math.max(1,w.passo-1);salvaWizU();render()};
+  const es=$('#wuEsci');if(es)es.onclick=()=>{leggiWizU();salvaWizU();wizU=null;render()};
+  const sal=$('#wuSalta');if(sal)sal.onclick=()=>{if(w.passo===3){leggiWizU();creaUtenteDaWiz()}else{w.passo++;salvaWizU();render()}};
+  const fin=$('#wuFine');if(fin)fin.onclick=()=>{leggiWizU();creaUtenteDaWiz()};
+  const av=$('#wuAvanti');if(av)av.onclick=()=>{leggiWizU();
+    if(w.passo===1){const n=w.nome.trim();if(!n)return alert('Scrivi il tuo nome.');
+      if(DB.profili[n])return alert('Nome già usato: i nomi sono unici, senza doppioni. Scegline un altro o entra con quel profilo.');
+      if(!/.+@.+\..+/.test(w.email.trim()))return alert('Scrivi un email valida.');
+      if((w.pwd||'').length<4)return alert('Password: almeno 4 caratteri.');}
+    w.passo++;salvaWizU();render()};}
+
 /* ===== Home (Pagina 1 della 1.5) ===== */
 function vHome(){const miei=DB.spazi.filter(s=>!s.archiviato);
   return `<h2>Ciao ${esc(utente)} 👋</h2><p class="mut">I tuoi spazi ed eventi — grafica e menù della Beta 1.5.</p>
@@ -188,7 +241,7 @@ function bindCrea(){const w=wiz;if(!w)return;
 /* ===== Organizza ===== */
 function serveSpazio(){if(!spazio()){vista='home';render();alert('Prima apri uno spazio dalla Home, oppure creane uno.');return true}return false}
 function giorniSpazio(s){const out=[];if(s.dal&&s.al){let d=new Date(s.dal+'T12:00');const f=new Date(s.al+'T12:00');while(d<=f){out.push(d.toISOString().slice(0,10));d.setDate(d.getDate()+1)}}return out.slice(0,31)}
-function allergieCommensali(nomi){const set=new Set();for(const n of nomi){const p=DB.profili[n];if(p)(p.allergie||[]).forEach(a=>set.add(a));
+function allergieCommensali(nomi){const set=new Set();for(const n of nomi){const p=DB.profili[n];if(p){(p.allergie||[]).forEach(a=>set.add(a));(p.esclusioni||[]).forEach(a=>set.add(a))}
   // partecipanti non registrati: nota libera con parole chiave
   const sp=spazio();const part=sp?sp.partecipanti.find(x=>x.nome===n):null;
   if(part&&part.nota){const t=part.nota.toLowerCase();for(const a of DATA.allergens){if(t.includes(a.toLowerCase().split(' ')[0]))set.add(algId(a))}}}return set}
@@ -418,5 +471,5 @@ function bindGestisci(){const s=spazio();if(!s)return;
 /* ===== Avvio ===== */
 carica();render();
 </script>
-<script src="home-muse.js"></script></body>
+</body>
 </html>
