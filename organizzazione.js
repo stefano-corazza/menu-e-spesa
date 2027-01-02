@@ -75,3 +75,14 @@ window.bindOrganizza=function(){
 };
 if(typeof vista!=='undefined'&&vista==='organizza')render();
 })();
+/* Ritorno Organizzazione da Lista spesa */
+setInterval(function(){
+  try{
+    if(typeof vista==='undefined'||vista!=='lista')return;
+    if(document.querySelector('#orgBackLista'))return;
+    var app=document.querySelector('#app');if(!app)return;
+    var b=document.createElement('button');b.id='orgBackLista';b.className='btn small sec';b.textContent='← Organizzazione';
+    b.onclick=function(){vista='organizza';render()};
+    app.prepend(b);
+  }catch(e){}
+},400);
