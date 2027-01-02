@@ -86,3 +86,12 @@ setInterval(function(){
     app.prepend(b);
   }catch(e){}
 },400);
+/* Menù basso solo in Organizzazione */
+(function(){
+  var st=document.createElement('style');
+  st.textContent='body.orgMenu nav.bar{display:flex!important;overflow-x:hidden!important}body.orgMenu nav.bar button{flex:1 1 0!important;min-width:0!important;font-size:9.5px!important;padding:5px 1px!important}body.orgMenu nav.bar button .ic{font-size:18px!important}';
+  document.head.appendChild(st);
+  setInterval(function(){
+    try{document.body.classList.toggle('orgMenu',typeof vista!=='undefined'&&vista==='organizza'&&!!utente);}catch(e){}
+  },300);
+})();
