@@ -47,8 +47,8 @@ window.vOrganizza=function(){
   const nNF=(s.lista||[]).filter(x=>!x.preso&&x.ambito==='nofood').length;
   return `<h2>Organizzazione</h2><p class="mut">Spesa</p>
   <div class="grid2">
-    <div class="tile" id="oFood" style="min-height:108px"><span class="ic">🍝</span><span>Food</span><span class="mut">alla cassa · budget</span></div>
-    <div class="tile" id="oNF" style="min-height:108px"><span class="ic">🧴</span><span>No Food</span><span class="mut">in lista ${nNF}</span></div>
+    <div class="tile" id="oFood" style="min-height:108px"><span class="ic">🍝</span><span>Food</span><span class="mut" style="display:block">alla cassa · budget</span></div>
+    <div class="tile" id="oNF" style="min-height:108px"><span class="ic">🧴</span><span>No Food</span><span class="mut" style="display:block">in lista ${nNF}</span></div>
   </div>
   <div id="oFoodScelte" style="display:none"><div class="grid2">
     <div class="tile" id="oAuto"><span class="ic">🤖</span><span>Automatico</span></div>
