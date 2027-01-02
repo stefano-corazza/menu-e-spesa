@@ -44,16 +44,37 @@ function altreSpese(){
 }
 window.vOrganizza=function(){
   if(serveSpazio())return'';const s=spazio();
-  const nNF=(s.lista||[]).filter(x=>!x.preso&&x.ambito==='nofood').length;
-  return `<h2>Organizzazione</h2><p class="mut">Spesa</p>
+  const lista=s.lista||[];
+  const food=lista.filter(x=>x.ambito!=='nofood');
+  const nf=lista.filter(x=>x.ambito==='nofood');
+  const totFood=food.reduce((a,x)=>a+(+x.prezzo||0)*(+x.qta||1),0);
+  const totNF=nf.reduce((a,x)=>a+(+x.prezzo||0)*(+x.qta||1),0);
+  const budget=(typeof org!=='undefined'&&org&&org.budget)?+org.budget:0;
+  const pend=s.pastiDaConfermare||[];
+  const oggiPiatti=s.piattiOggi||[];
+  const dataOggi=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
+  return `<h2>${esc(s.nome)}</h2>
+  <p class="mut">${esc(s.tipo||'Routine')} · tutto qui dentro è solo di questo spazio · Organizzatori: ${s.partecipanti.map(p=>esc(p.nome)).join(', ')} · sei organizzatore</p>
+  <p><b>Organizzazione solo di ${esc(s.nome)}: scegli Food o No Food</b></p>
+  <h2 style="font-size:34px;margin:14px 0 2px">Oggi, ${esc(utente)}</h2>
+  <p class="mut">${esc(s.nome)} · ${dataOggi}</p>
+  <h3>⌂ Organizzazione</h3><h3>Spesa</h3>
+  ${pend.length?`<div class="card" style="border:2px solid #ff7a00"><h3>Cosa si è consumato? (${pend.length} pasti da confermare)</h3>
+  <p>La data di questi pasti è passata: conferma le quantità reali per tenere aggiornata la dispensa. Finché non confermi, gli ingredienti restano prenotati e non risultano liberi per gli altri giorni. Si scala solo la dispensa di riferimento dello spazio del pasto; le dispense collegate restano separate.</p>
+  ${pend.map((m,i)=>`<div class="card"><p class="mut">${esc(m.giorno||'')} · ${esc(m.pasto||'')} · ${esc(s.nome)}</p><h3>${esc(m.titolo||'Pasto')}</h3><p class="mut">${esc(m.dettaglio||'')}</p><p class="mut">Da ricetta: ${esc(m.ingredienti||'')}</p><button class="btn" data-consumo="${i}">Conferma consumo</button> <button class="btn sec" data-noncucinato="${i}">Non cucinato</button></div>`).join('')}</div>`:''}
   <div class="grid2">
-    <div class="tile" id="oFood" style="min-height:108px"><span class="ic">🍝</span><span>Food</span><span class="mut" style="display:block">alla cassa · budget</span></div>
-    <div class="tile" id="oNF" style="min-height:108px"><span class="ic">🧴</span><span>No Food</span><span class="mut" style="display:block">in lista ${nNF}</span></div>
+    <div class="tile" id="oFood" style="min-height:108px;text-align:left;align-items:flex-start"><span class="ic" style="color:#ff2fb3">🍴</span><span>Food</span><b>${eur(totFood)}</b><span class="mut" style="display:block">alla cassa${budget?' · budget '+eur(budget):''}</span></div>
+    <div class="tile" id="oNF" style="min-height:108px;text-align:left;align-items:flex-start"><span class="ic" style="color:#ff2fb3">🧺</span><span>No Food</span><b>${eur(totNF)}</b><span class="mut" style="display:block">in lista · ${nf.filter(x=>!x.preso).length} prodotti</span></div>
   </div>
   <div id="oFoodScelte" style="display:none"><div class="grid2">
     <div class="tile" id="oAuto"><span class="ic">🤖</span><span>Automatico</span></div>
     <div class="tile" id="oMan"><span class="ic">✍️</span><span>Manuale</span></div>
-  </div></div>`;
+  </div></div>
+  <h3>Piatti di oggi</h3>
+  ${oggiPiatti.length?`<div style="display:flex;gap:10px;overflow-x:auto">${oggiPiatti.map(m=>`<div class="card" style="min-width:78%"><p class="mut">${esc((m.pasto||'').toUpperCase())} · ${esc((m.portata||'').toUpperCase())} · ${esc(m.persone||1)} PERSONE</p><h3>🍴 ${esc(m.titolo||'Piatto')} ›</h3></div>`).join('')}</div><p class="mut">Scorri i piatti col dito: un tocco seleziona, un secondo tocco apre.</p>`:'<p class="mut">Nessun piatto di oggi ancora.</p>'}
+  <h3>☑ Sondaggi</h3>
+  <div class="card" id="oSondaggi"><h3 style="color:#ff2fb3">☑ Sondaggi <span style="float:right">›</span></h3><p class="mut">Solo organizzatori: crea sondaggi per questo spazio e vedi i risultati.</p></div>
+  <div class="card"><p>Sei in ${esc(s.nome)}: Spesa (Food, No Food e Altro), Budget, Calendario, Menù, Lista spesa, Spesa fatta, Conti e Dispensa sono solo di questa sezione.</p></div>`;
 };
 window.bindOrganizza=function(){
   document.querySelectorAll('[data-torna]').forEach(b=>b.onclick=()=>vai(b.dataset.torna));
@@ -63,7 +84,7 @@ window.bindOrganizza=function(){
   on('#oFood',()=>{const e=document.querySelector('#oFoodScelte');e.style.display=e.style.display==='none'?'block':'none'});on('#oNF',()=>vai('nofood'));
   on('#oLista',()=>vai('lista'));
   on('#oGestisci',()=>vai('gestisci'));
-  on('#oAltre',altreSpese);
+  on('#oAltre',altreSpese);on('#oSondaggi',()=>alert('Sondaggi: da collegare database vero.'));document.querySelectorAll('[data-consumo],[data-noncucinato]').forEach(b=>b.onclick=()=>{const i=+(b.dataset.consumo??b.dataset.noncucinato);spazio().pastiDaConfermare.splice(i,1);salva();render()});
 };
 if(typeof vista!=='undefined'&&vista==='organizza')render();
 })();
