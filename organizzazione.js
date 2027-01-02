@@ -44,31 +44,23 @@ function altreSpese(){
 }
 window.vOrganizza=function(){
   if(serveSpazio())return'';const s=spazio();
-  const nLista=(s.lista||[]).filter(x=>!x.preso).length;
-  const totAltre=(s.altreSpese||[]).reduce((a,x)=>a+(+x.tot||0),0);
-  return `<button class="btn small sec" data-torna="home">← I tuoi spazi</button>
-  <h2 style="margin-top:8px">Organizzazione</h2>
-  <p class="mut">${esc(s.nome)} · ${esc(s.tipo||'')} · 👥 ${s.partecipanti.map(p=>esc(p.nome)).join(', ')}</p>
-  <details class="card"><summary><b>Come funziona</b></summary>
-  <p class="mut" style="margin-top:8px">Food organizza menù e spesa alimentare. No Food gestisce scorte e prodotti non alimentari. Altre spese registra spese varie con budget proprio. Lista spesa raccoglie Food e No Food da comprare.</p></details>
-  <div class="card"><h3>🍝 Food</h3><p class="mut">Menù, partecipanti, calendario, carrello e conti.</p>
+  const nNF=(s.lista||[]).filter(x=>!x.preso&&x.ambito==='nofood').length;
+  return `<h2>Organizzazione</h2><p class="mut">Spesa</p>
   <div class="grid2">
+    <div class="tile" id="oFood" style="min-height:108px"><span class="ic">🍝</span><span>Food</span><span class="mut">alla cassa · budget</span></div>
+    <div class="tile" id="oNF" style="min-height:108px"><span class="ic">🧴</span><span>No Food</span><span class="mut">in lista ${nNF}</span></div>
+  </div>
+  <div id="oFoodScelte" style="display:none"><div class="grid2">
     <div class="tile" id="oAuto"><span class="ic">🤖</span><span>Automatico</span></div>
     <div class="tile" id="oMan"><span class="ic">✍️</span><span>Manuale</span></div>
-  </div></div>
-  <div class="grid2">
-    <div class="tile" id="oNF"><span class="ic">🧴</span><span>No Food</span></div>
-    <div class="tile" id="oAltre"><span class="ic">🧾</span><span>Altre spese${totAltre?' · '+eur(totAltre):''}</span></div>
-    <div class="tile" id="oLista"><span class="ic">🛒</span><span>Lista spesa${nLista?' · '+nLista:''}</span></div>
-    <div class="tile" id="oGestisci"><span class="ic">🗂️</span><span>Gestisci spazio</span></div>
-  </div>`;
+  </div></div>`;
 };
 window.bindOrganizza=function(){
   document.querySelectorAll('[data-torna]').forEach(b=>b.onclick=()=>vai(b.dataset.torna));
   const on=(id,fn)=>{const e=document.querySelector(id);if(e)e.onclick=fn};
   on('#oAuto',()=>{if(!org||org.tipo!=='auto')org={tipo:'auto',passo:0,giorni:{},budget:'',commensali:spazio().partecipanti.map(p=>p.nome),pref:'nessuna',menuGen:null};vai('auto')});
   on('#oMan',()=>{if(!org||org.tipo!=='man')org={tipo:'man',passo:0,commensali:spazio().partecipanti.map(p=>p.nome),scelte:{}};vai('manuale')});
-  on('#oNF',()=>vai('nofood'));
+  on('#oFood',()=>{const e=document.querySelector('#oFoodScelte');e.style.display=e.style.display==='none'?'block':'none'});on('#oNF',()=>vai('nofood'));
   on('#oLista',()=>vai('lista'));
   on('#oGestisci',()=>vai('gestisci'));
   on('#oAltre',altreSpese);
@@ -95,3 +87,6 @@ setInterval(function(){
     try{document.body.classList.toggle('orgMenu',typeof vista!=='undefined'&&vista==='organizza'&&!!utente);}catch(e){}
   },300);
 })();
+
+/* Etichette menù basso Beta 1.5 */
+try{BAR[0][2]='Tuoi spazi';BAR[2][2]='Lista spesa';BAR[6]=['chat','💬','Chat'];if(typeof vista!=='undefined'&&vista==='organizza')render();}catch(e){}
